@@ -5,6 +5,7 @@ The bot does not know it is being evaluated: it receives a question and returns 
 from __future__ import annotations
 
 import math
+import re
 from functools import lru_cache
 
 from evalbench import config, llm
@@ -48,7 +49,8 @@ def retrieve(question: str, k: int = TOP_K) -> list[dict]:
 @lru_cache(maxsize=8)
 def load_prompt(version: str) -> str:
     path = config.PROMPTS_DIR / f"{version}.md"
-    if not path.exists():
+    # The version comes from the request body: a plain name only, never a path.
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", version) or not path.exists():
         raise FileNotFoundError(f"unknown prompt version {version!r}")
     return path.read_text(encoding="utf-8")
 

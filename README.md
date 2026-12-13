@@ -80,6 +80,7 @@ Date of the test: 2026-12-13. The test used a clean copy of this repository and 
 | Largest run | 300 questions x 2 = 600 answers, 0 errors |
 | Gate for the correct candidate (prompt v2) | Pass, exit code 0 |
 | Gate for the planted regression (prompt v3) | Fail, exit code 1 |
+| The same two gate checks in GitHub Actions | [v2: pass](https://github.com/JavorMin/evalbench/actions/runs/49115057692), [v3: fail](https://github.com/JavorMin/evalbench/actions/runs/49115063483) |
 | Judge calibration | 4 of 5 judges meet the 90% target |
 | Safety judge | **75%. This judge does not meet the target.** |
 | Test of the real docassist server | 120 answers, 0 errors |

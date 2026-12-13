@@ -6,6 +6,7 @@ import json
 import math
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -14,6 +15,8 @@ from . import calibrate, config, db, metrics
 from .compare import NotComparable, compare
 
 app = FastAPI(title="evalbench")
+# The dashboard has no login and binds to loopback: refuse other Host names, so a web page cannot reach it by DNS rebinding.
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
 
 def _clean(x):

@@ -115,7 +115,9 @@ def test_calibration_matches_hand_count(flow_db):
 def test_read_api(flow_db, monkeypatch):
     from evalbench import api, config
     monkeypatch.setattr(config, "DB_PATH", flow_db["path"])
-    client = TestClient(api.app)
+    assert TestClient(api.app, base_url="http://evil.example").get("/api/runs").status_code == 400   # DNS rebinding
+    client = TestClient(api.app, base_url="http://127.0.0.1")
+    assert client.post("/demo-bot/ask", json={"question": "hi", "prompt_version": "../../README"}).status_code == 400   # no paths
     assert client.get("/api/meta").json()["mode"] == "offline"
     runs = client.get("/api/runs").json()
     assert {r["name"] for r in runs} >= {"smoke-v2", "smoke-v3"}

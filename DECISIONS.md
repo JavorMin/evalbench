@@ -236,7 +236,7 @@ interval.
 **Skipped**
 
 - SHOULD: dataset authoring UI (the Datasets screen is read-only).
-- All STRETCH items, deployment, the demo video, and anything needing a GitHub repo or push.
+- All STRETCH items, deployment, the demo video, and a live run of the gate in GitHub Actions (the offline gate ran there on 2026-12-13: v2 passed, v3 was stopped).
 
 ## What the platform cannot tell you
 
