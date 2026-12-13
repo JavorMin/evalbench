@@ -1,0 +1,76 @@
+# Regression gate on pull requests (plan A6/P6). Runs the 60-case smoke suite for the pinned baseline variant
+# (gate.yaml: baseline_variant) and for variants/candidate.yaml, then gates the candidate against the baseline.
+#
+# Live vs offline: with the repository secret ANTHROPIC_API_KEY set, the bot and the judges call Claude.
+# Without it (for example on pull requests from forks, where GitHub does not pass secrets) everything runs on the
+# deterministic offline stand-ins and the summary says so. The key is only ever read from the environment.
+name: eval-gate
+
+on:
+  pull_request:
+    paths:
+      - "demo_bot/**"
+      - "variants/**"
+      - "evalbench/**"
+      - "data/**"
+      - "gate.yaml"
+      - "pyproject.toml"
+      - "uv.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      EVALBENCH_DB: ci-evalbench.db
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.12.15"
+
+      - name: Install
+        run: uv sync --locked
+
+      - name: Harness self-test (oracle, null, infra errors)
+        run: uv run evalbench selftest
+
+      - name: Baseline smoke run
+        run: |
+          BASELINE=$(uv run python -c "import yaml; print(yaml.safe_load(open('gate.yaml'))['baseline_variant'])")
+          uv run evalbench run --suite smoke --variant "$BASELINE" --name baseline --no-dry-run --budget 10
+          uv run evalbench grade baseline
+          uv run evalbench baseline set baseline
+
+      - name: Candidate smoke run
+        run: |
+          uv run evalbench run --suite smoke --variant variants/candidate.yaml --name candidate --no-dry-run --budget 10
+          uv run evalbench grade candidate
+
+      - name: Gate (exit 0 pass, 1 regression, 2 cannot decide)
+        run: uv run evalbench gate candidate --summary-md "$GITHUB_STEP_SUMMARY"
+
+      - name: HTML report
+        if: always()
+        run: uv run evalbench report candidate --compare baseline:candidate --out eval-report.html
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: eval-report
+          path: eval-report.html
+          if-no-files-found: ignore
+          retention-days: 14

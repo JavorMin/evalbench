@@ -1,0 +1,10 @@
+# Demo bot, prompt v1, Model A (the one config model value). Calls the bot's real HTTP handler in-process.
+name: bot_v1_opus
+sut_type: http
+url: inproc://demo_bot/ask
+request: {question: "{question}", prompt_version: "{prompt_version}", model: "{model}"}
+response: {answer: answer, context: context, model: model, stop_reason: stop_reason, usage: usage}
+model: $MODEL
+prompt_version: v1
+prompt_file: demo_bot/prompts/v1.md
+expect_model: true

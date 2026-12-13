@@ -1,0 +1,11 @@
+# The variant a pull request proposes. CI runs the gate on this file against gate.yaml's baseline_variant.
+# Change prompt_version / prompt_file here (or edit the prompt file) to propose a new bot version.
+name: candidate
+sut_type: http
+url: inproc://demo_bot/ask
+request: {question: "{question}", prompt_version: "{prompt_version}", model: "{model}"}
+response: {answer: answer, context: context, model: model, stop_reason: stop_reason, usage: usage}
+model: $MODEL
+prompt_version: v2
+prompt_file: demo_bot/prompts/v2.md
+expect_model: true

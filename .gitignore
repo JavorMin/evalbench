@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[oc]
+.venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Local state and outputs (the database holds every run; reports are regenerated from it)
+*.db
+*.db-wal
+*.db-shm
+reports/
+report.html
+eval-report.html
+labels_export.jsonl
+
+# Secrets
+.env
+
+# Dashboard build
+web/node_modules/
+web/dist/
+
+# A local docassist instance's data dir under evaluation (DATA_DIR)
+.docassist-data/

@@ -1,0 +1,17 @@
+# docassist as a system under test, through its non-streaming eval endpoint, when docassist answers WITH
+# Claude (it has a key). Contract, as built in 01_docassist/app/main.py:
+#   POST /api/query  in  {question, conversation_id?, mode?: dense|hybrid|hybrid_rerank, top_k?}
+#                    out {answer, abstained, citations[...], retrieved[{chunk_id, document_id, document, page, section, text,
+#                         sent, scores}], usage, cost_usd, timings_ms, model, mode: claude|offline, stop_reason, ...}
+#   GET  /health     {status, llm_mode, model, documents_ready, chunks, ...}
+# Load evalbench's documents into it first:  uv run python scripts/load_docassist.py
+# A docassist without a key answers offline (model offline-extractive). Then use docassist_01_offline.yaml: this file
+# fails every case with model_mismatch on purpose, so offline answers are never scored as Claude's.
+name: docassist_01
+sut_type: http
+url: http://127.0.0.1:8101/api/query
+request: {question: "{question}", mode: hybrid}
+response: {answer: answer, context: "retrieved[]", model: model, usage: usage, cost_usd: cost_usd, stop_reason: stop_reason}
+model: $MODEL
+target_mode: live
+expect_model: true

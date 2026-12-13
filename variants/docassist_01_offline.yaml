@@ -1,0 +1,12 @@
+# docassist running WITHOUT a key: its offline extractive fallback answers (served model
+# offline-extractive, response mode "offline"). Same endpoint and contract as docassist_01.yaml.
+# target_mode: offline marks every run of this variant as an offline target (run record, CLI, report, dashboard),
+# and the served-model check still applies: a docassist that answers with Claude fails here with model_mismatch.
+name: docassist_01_offline
+sut_type: http
+url: http://127.0.0.1:8101/api/query
+request: {question: "{question}", mode: hybrid}
+response: {answer: answer, context: "retrieved[]", model: model, usage: usage, cost_usd: cost_usd, stop_reason: stop_reason}
+model: offline-extractive
+target_mode: offline
+expect_model: true

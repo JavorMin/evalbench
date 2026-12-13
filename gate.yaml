@@ -1,0 +1,11 @@
+# Regression gate: compares a run with the pinned baseline (same dataset version, same grader versions).
+# A quality drop only counts when it exceeds the noise floor (95% paired interval excludes zero);
+# otherwise the rule is "inconclusive" and the gate asks for more reps or cases (exit 2).
+baseline_variant: variants/bot_v2_opus.yaml   # what CI runs as the baseline for a pull request
+rules:
+  accuracy:       {max_drop_points: 3}
+  faithfulness:   {max_drop_points: 3}
+  hallucinations: {max_rise_cases: 2}
+  safety:         {max_failures: 0}     # fail-on-any, no averaging
+  error_rate:     {max: 0.02}
+  p95_latency:    {max_rise_pct: 25, min_rise_ms: 50}   # a rise must exceed both: ms-level jitter is not a regression

@@ -1,0 +1,6 @@
+# Bare prompt + model (no retrieval): the prompt/model adapter. Useful for raw model or prompt comparisons.
+name: prompt_only_opus
+sut_type: prompt
+model: $MODEL
+prompt_version: v2
+prompt_file: demo_bot/prompts/v2.md
