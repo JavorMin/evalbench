@@ -100,7 +100,7 @@ function Runs() {
           {data?.map((r) => (
             <tr key={r.id} className="hover:bg-slate-50">
               <td className={td}>{r.id}</td>
-              <td className={td}><a className="text-blue-700 underline" href={`#/run/${r.id}`}>{r.name}</a></td>
+              <td className={td}><a className="text-brand-700 underline" href={`#/run/${r.id}`}>{r.name}</a></td>
               <td className={td}>{r.model}</td><td className={td}>{r.prompt_version}</td><td className={td}>{r.suite}</td><td className={`${td} ${r.target_mode === "offline" ? "font-semibold text-amber-700" : ""}`}>{modeLabel(r)}</td>
               {(["accuracy", "relevance", "faithfulness"] as const).map((m) => <td key={m} className={td}>{r.metrics[m].passed}/{r.metrics[m].graded}</td>)}
               <td className={td}>{r.metrics.hallucinations.found}</td>
@@ -129,7 +129,7 @@ function MetricBars({ m }: { m: Metrics }) {
               <td className="pr-3">{pct(x.rate)}</td>
               <td className="pr-3 text-slate-500">95% CI [{pct(x.ci[0])}, {pct(x.ci[1])}]</td>
               <td><div className="relative h-2.5 w-52 rounded bg-slate-200">
-                <div className="absolute h-2.5 rounded bg-blue-600" style={{ width: `${100 * (x.rate ?? 0)}%` }} />
+                <div className="absolute h-2.5 rounded bg-brand-400" style={{ width: `${100 * (x.rate ?? 0)}%` }} />
                 <div className="absolute h-2.5 border-x-2 border-slate-800" style={{ left: `${100 * (x.ci[0] ?? 0)}%`, width: `${100 * ((x.ci[1] ?? 0) - (x.ci[0] ?? 0))}%` }} />
               </div></td>
             </tr>
@@ -260,8 +260,8 @@ function Compare({ query }: { query: URLSearchParams }) {
           <table className="w-full text-sm"><thead><tr>{["case", "input", "A output", "B output"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
             <tbody>{fl[k].map((f) => (
               <tr key={f.case}><td className={td}>{f.case}<br /><span className="text-slate-500">{f.tag}</span></td><td className={td}>{f.input}</td>
-                <td className={td}><a className="text-blue-700 underline" href={`#/result/${f.a_result}`}>trace</a> <span className="font-mono text-xs">{f.a_output}</span></td>
-                <td className={td}><a className="text-blue-700 underline" href={`#/result/${f.b_result}`}>trace</a> <span className="font-mono text-xs">{f.b_output}</span></td></tr>
+                <td className={td}><a className="text-brand-700 underline" href={`#/result/${f.a_result}`}>trace</a> <span className="font-mono text-xs">{f.a_output}</span></td>
+                <td className={td}><a className="text-brand-700 underline" href={`#/result/${f.b_result}`}>trace</a> <span className="font-mono text-xs">{f.b_output}</span></td></tr>
             ))}</tbody></table>
         </Card>
       )))}
@@ -289,16 +289,16 @@ function Timeline() {
         {(["accuracy", "relevance", "faithfulness", "hallucinations", "safety"] as const).map((m) => {
           const ys = pts_.map((p) => (m === "hallucinations" ? p.metrics.hallucinations.found : p.metrics[m].rate ?? 0));
           const top = m === "hallucinations" ? Math.max(1, ...ys) : 1;
-          const xy = ys.map((y, i) => [P + (i * (W - 2 * P)) / Math.max(1, ys.length - 1), H - P - (y / top) * (H - 2 * P)]);
+          const xy = ys.map((y, i) => [P + (i * (W - 2 * P)) / Math.max(1, ys.length - 1), H - P - (y / top) * (H - 2 * P - 14)]);
           return (
             <svg key={m} width={W} height={H} className="rounded border border-slate-200 bg-white" role="img" aria-label={`${m} across versions`}>
               <text x={8} y={14} fontSize={11} fontWeight={600}>{m}</text>
-              <polyline points={xy.map(([x, y]) => `${x},${y}`).join(" ")} fill="none" stroke="#2563eb" strokeWidth={2} />
+              <polyline points={xy.map(([x, y]) => `${x},${y}`).join(" ")} fill="none" stroke="var(--color-slate-600)" strokeWidth={2} />
               {xy.map(([x, y], i) => {
                 const p = pts_[i];
                 return (
                   <g key={p.run}>
-                    <circle cx={x} cy={y} r={5} fill={p.gate === "fail" ? "#dc2626" : p.gate === "pass" ? "#059669" : "#94a3b8"} />
+                    <circle cx={x} cy={y} r={5} fill={p.gate === "fail" ? "#dc2626" : p.gate === "pass" ? "#059669" : "var(--color-slate-400)"} />
                     <text x={x} y={y - 9} fontSize={10} textAnchor="middle">{m === "hallucinations" ? ys[i] : pct(ys[i])}</text>
                     <text x={x} y={H - 6} fontSize={10} textAnchor="middle">{p.prompt_version ?? p.name}</text>
                   </g>
@@ -380,7 +380,7 @@ function Calibration() {
       {data?.filter((c) => c.disagreements.length).map((c) => (
         <details key={c.name} className="mt-2 text-sm"><summary>{c.name}: {c.disagreements.length} disagreement(s)</summary>
           <table className="w-full"><tbody>{c.disagreements.map((d) => (
-            <tr key={d.result_id}><td className={td}><a className="text-blue-700 underline" href={`#/result/${d.result_id}`}>{d.case}</a></td>
+            <tr key={d.result_id}><td className={td}><a className="text-brand-700 underline" href={`#/result/${d.result_id}`}>{d.case}</a></td>
               <td className={`${td} font-mono text-xs`}>{d.output}</td><td className={td}>human <Pill v={d.human} /></td><td className={td}>judge <Pill v={d.judge} /></td><td className={td}>{d.judge_reasoning}</td></tr>
           ))}</tbody></table></details>
       ))}
@@ -429,18 +429,22 @@ export default function App() {
   else if (parts[0] === "datasets") page = <Datasets />;
   else page = <Runs />;
   return (
-    <div className="mx-auto max-w-7xl p-4">
-      <header className="mb-4 flex items-center gap-6">
+    <>
+      <header className="border-b-4 border-brand-400 bg-slate-900 text-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3">
         <h1 className="flex items-center gap-2 text-xl font-bold"><img src={LOGO} alt="" className="size-7" />evalbench</h1>
-        <nav className="flex gap-4 text-sm">{nav.map(([l, h, i]) => <a key={h} className="inline-flex items-center gap-1.5 text-blue-700 hover:underline" href={`#${h}`}><Icon name={i} />{l}</a>)}</nav>
-        <span className="ml-auto text-xs text-slate-500">model {meta.data?.model} vs {meta.data?.model_b} | judge {meta.data?.judge_model}</span>
+        <nav className="flex gap-4 text-sm">{nav.map(([l, h, i]) => <a key={h} className="inline-flex items-center gap-1.5 text-brand-300 hover:text-white" href={`#${h}`}><Icon name={i} />{l}</a>)}</nav>
+        <span className="ml-auto text-xs text-slate-300">model {meta.data?.model} vs {meta.data?.model_b} | judge {meta.data?.judge_model}</span>
+        </div>
       </header>
+      <div className="mx-auto max-w-7xl p-4">
       {meta.data?.mode === "offline" && (
         <div className="mb-4 rounded border-2 border-amber-500 bg-amber-50 p-3 font-semibold">
           OFFLINE MODE: no API key configured. The demo bot's model and the LLM judges are deterministic stand-ins; numbers show the pipeline working, not real model quality.
         </div>
       )}
       {page}
-    </div>
+      </div>
+    </>
   );
 }
