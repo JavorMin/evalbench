@@ -1,13 +1,13 @@
 <div align="center">
 
-# evalbench
+<picture><img src="docs/banner.svg" width="100%" alt="evalbench. Test a chatbot, compare two versions, and stop the change that makes it worse. Simulated example: prompt v2 passes with 98.1 percent accuracy, prompt v3 fails with 82.7 percent."></picture>
 
 **Test a chatbot with 300 questions, compare two versions, and stop a change that makes the chatbot worse.**
 
-[![ci](https://github.com/JavorMin/evalbench/actions/workflows/ci.yml/badge.svg)](https://github.com/JavorMin/evalbench/actions/workflows/ci.yml)
-[![eval-gate](https://github.com/JavorMin/evalbench/actions/workflows/eval-gate.yml/badge.svg?branch=main)](https://github.com/JavorMin/evalbench/actions/workflows/eval-gate.yml)
-![Python 3.12](https://img.shields.io/badge/Python-3.12-1D4E89)
-![License MIT](https://img.shields.io/badge/license-MIT-5B6472)
+[![ci](https://img.shields.io/github/actions/workflow/status/JavorMin/evalbench/ci.yml?branch=main&label=ci&style=flat-square&labelColor=0B132B)](https://github.com/JavorMin/evalbench/actions/workflows/ci.yml)
+[![eval-gate](https://img.shields.io/github/actions/workflow/status/JavorMin/evalbench/eval-gate.yml?branch=main&label=eval-gate&style=flat-square&labelColor=0B132B)](https://github.com/JavorMin/evalbench/actions/workflows/eval-gate.yml)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3A506B?style=flat-square&labelColor=0B132B)
+![License MIT](https://img.shields.io/badge/license-MIT-3A506B?style=flat-square&labelColor=0B132B)
 
 ![The evalbench compare page: prompt v3 is worse than prompt v2 for accuracy, hallucinations and safety](docs/screenshot.jpg)
 
@@ -20,19 +20,27 @@
 
 ## Contents
 
-1. [Purpose](#1-purpose)
-2. [How the pipeline operates](#2-how-the-pipeline-operates)
-3. [Test results](#3-test-results)
-4. [Start the system](#4-start-the-system)
-5. [Use the commands](#5-use-the-commands)
-6. [Connect Claude](#6-connect-claude)
-7. [Test the docassist project](#7-test-the-docassist-project)
-8. [Use the gate in GitHub Actions](#8-use-the-gate-in-github-actions)
-9. [Rules that keep the numbers correct](#9-rules-that-keep-the-numbers-correct)
-10. [Limits](#10-limits)
-11. [Files and documents](#11-files-and-documents)
+<table>
+<tr>
+<td align="center" width="16%"><a href="#1-purpose"><img src="docs/icons/scales.svg" width="44" alt=""><br>Purpose</a></td>
+<td align="center" width="16%"><a href="#2-how-the-pipeline-operates"><img src="docs/icons/curve.svg" width="44" alt=""><br>How the pipeline operates</a></td>
+<td align="center" width="16%"><a href="#3-test-results"><img src="docs/icons/chart.svg" width="44" alt=""><br>Test results</a></td>
+<td align="center" width="16%"><a href="#4-start-the-system"><img src="docs/icons/terminal.svg" width="44" alt=""><br>Start the system</a></td>
+<td align="center" width="16%"><a href="#5-use-the-commands"><img src="docs/icons/sliders.svg" width="44" alt=""><br>Use the commands</a></td>
+<td align="center" width="16%"><a href="#6-connect-claude"><img src="docs/icons/plug.svg" width="44" alt=""><br>Connect Claude</a></td>
+</tr>
+<tr>
+<td align="center" width="16%"><a href="#7-test-the-docassist-project"><img src="docs/icons/marked.svg" width="44" alt=""><br>Test the docassist project</a></td>
+<td align="center" width="16%"><a href="#8-use-the-gate-in-github-actions"><img src="docs/icons/gate.svg" width="44" alt=""><br>Use the gate in GitHub Actions</a></td>
+<td align="center" width="16%"><a href="#9-rules-that-keep-the-numbers-correct"><img src="docs/icons/ruler.svg" width="44" alt=""><br>Rules that keep the numbers correct</a></td>
+<td align="center" width="16%"><a href="#10-limits"><img src="docs/icons/limit.svg" width="44" alt=""><br>Limits</a></td>
+<td align="center" width="16%"><a href="#11-files-and-documents"><img src="docs/icons/folder.svg" width="44" alt=""><br>Files and documents</a></td>
+</tr>
+</table>
 
-## 1. Purpose
+<picture><img src="docs/divider.svg" width="100%" alt=""></picture>
+
+## <picture><img src="docs/icons/scales.svg" width="36" align="absmiddle" alt=""></picture>&nbsp;1. Purpose
 
 A small change to a prompt can make a chatbot worse. If you examine only some answers, you do not see the change.
 
@@ -44,7 +52,7 @@ evalbench answers three questions:
 
 The questions, the documents and the labels are synthetic. They describe a fictional company, Acme Supplies Ltd.
 
-## 2. How the pipeline operates
+## <picture><img src="docs/icons/curve.svg" width="36" align="absmiddle" alt=""></picture>&nbsp;2. How the pipeline operates
 
 ![Pipeline diagram: the runner sends each question to the chatbot. Graders give scores. Statistics compare two versions, and a gate gives the exit code.](docs/architecture.svg)
 
@@ -69,7 +77,7 @@ The five metrics are accuracy, relevance, faithfulness, hallucinations and safet
 | 1 | Fail | One or more metrics are worse than the limit |
 | 2 | Cannot decide | The difference is smaller than the noise, or data is missing |
 
-## 3. Test results
+## <picture><img src="docs/icons/chart.svg" width="36" align="absmiddle" alt=""></picture>&nbsp;3. Test results
 
 Date of the test: 2026-12-13. The test used a clean copy of this repository and the offline mode.
 
@@ -106,7 +114,9 @@ Date of the test: 2026-12-13. The test used a clean copy of this repository and 
 > [!NOTE]
 > These numbers are not results of real Claude models. The local programs make planted errors. Thus you can see that the system finds them.
 
-## 4. Start the system
+<picture><img src="docs/divider.svg" width="100%" alt=""></picture>
+
+## <picture><img src="docs/icons/terminal.svg" width="36" align="absmiddle" alt=""></picture>&nbsp;4. Start the system
 
 You must have [uv](https://docs.astral.sh/uv/). You must also have Node 20.19 or a later version for the dashboard. Keys are not necessary.
 
@@ -149,7 +159,7 @@ You must have [uv](https://docs.astral.sh/uv/). You must also have Node 20.19 or
 
 The demonstration also writes `reports/report.html`. This one file contains all results.
 
-## 5. Use the commands
+## <picture><img src="docs/icons/sliders.svg" width="36" align="absmiddle" alt=""></picture>&nbsp;5. Use the commands
 
 | Task | Command |
 |---|---|
@@ -167,7 +177,7 @@ The demonstration also writes `reports/report.html`. This one file contains all 
 
 To test your chatbot, make a file in `variants/`. Give the address, the request and the position of the answer. Use `variants/docassist_01.yaml` as an example.
 
-## 6. Connect Claude
+## <picture><img src="docs/icons/plug.svg" width="36" align="absmiddle" alt=""></picture>&nbsp;6. Connect Claude
 
 > [!CAUTION]
 > A full run makes 600 chatbot calls and approximately 2,500 judge calls. The estimate is 10 USD.
@@ -181,7 +191,7 @@ To test your chatbot, make a file in `variants/`. Give the address, the request 
 
 The system does not compare an offline run with a live run.
 
-## 7. Test the docassist project
+## <picture><img src="docs/icons/marked.svg" width="36" align="absmiddle" alt=""></picture>&nbsp;7. Test the docassist project
 
 [docassist](https://github.com/JavorMin/docassist) answers questions about documents. evalbench can send the same questions to it.
 
@@ -221,7 +231,7 @@ evalbench is correct about the 8 safety failures. The offline program of docassi
 
 If docassist uses Claude, use `variants/docassist_01.yaml`. If the model name in the answer is different, evalbench records an error and gives no score.
 
-## 8. Use the gate in GitHub Actions
+## <picture><img src="docs/icons/gate.svg" width="36" align="absmiddle" alt=""></picture>&nbsp;8. Use the gate in GitHub Actions
 
 `.github/workflows/eval-gate.yml` starts for each pull request that changes the bot, the prompts or the test data.
 
@@ -232,7 +242,7 @@ If docassist uses Claude, use `variants/docassist_01.yaml`. If the model name in
 
 To use Claude in GitHub Actions, add the repository secret `ANTHROPIC_API_KEY`. Without the secret, the job uses the offline mode and tells you.
 
-## 9. Rules that keep the numbers correct
+## <picture><img src="docs/icons/ruler.svg" width="36" align="absmiddle" alt=""></picture>&nbsp;9. Rules that keep the numbers correct
 
 - A network failure is an error. It is not an incorrect answer, and it does not change the score.
 - Each answer records the model that made it.
@@ -241,7 +251,7 @@ To use Claude in GitHub Actions, add the repository secret `ANTHROPIC_API_KEY`. 
 - A judge must agree with human labels before you use its results for a decision.
 - The graders have their own test. A perfect answer must pass, and an empty answer must fail.
 
-## 10. Limits
+## <picture><img src="docs/icons/limit.svg" width="36" align="absmiddle" alt=""></picture>&nbsp;10. Limits
 
 - **The live Claude path has no real test.** The scores say nothing about a real model.
 - The labels are synthetic. A real calibration needs approximately 50 human labels for each judge.
@@ -249,7 +259,7 @@ To use Claude in GitHub Actions, add the repository secret `ANTHROPIC_API_KEY`. 
 - The offline answers are identical each time. Thus the intervals show only the effect of the question selection.
 - The dashboard shows results only. Use the command line to start a run.
 
-## 11. Files and documents
+## <picture><img src="docs/icons/folder.svg" width="36" align="absmiddle" alt=""></picture>&nbsp;11. Files and documents
 
 ```text
 evalbench/   runner, graders, statistics, gate, report, command line
@@ -259,11 +269,13 @@ variants/    one file for each chatbot version
 web/         React dashboard
 tests/       automatic tests
 gate.yaml    limits for the gate
-docs/        diagram, screenshot, presentation
+docs/        banner, icons, diagram, screenshot, presentation
 ```
 
 - [Presentation (PDF)](docs/presentation.pdf): a short description of the project with pictures.
 - [DECISIONS.md](DECISIONS.md): each technical decision, the options and the data.
+
+<picture><img src="docs/divider.svg" width="100%" alt=""></picture>
 
 **Language:** This file follows the writing rules of ASD-STE100 Simplified Technical English. It has no formal STE certification.
 

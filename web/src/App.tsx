@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Icon, LOGO, type IconName } from "./icons";
 
 // ---------------------------------------------------------------- types (subset of the read API's JSON)
 type Rate = { passed: number; graded: number; rate: number | null; ci: [number | null, number | null]; mean_score?: number | null };
@@ -77,9 +78,9 @@ function useHash(): string {
 const Pill = ({ v }: { v: string }) => (
   <span className={`rounded px-1.5 py-0.5 text-xs text-white ${v === "pass" ? "bg-emerald-600" : v === "fail" ? "bg-red-600" : "bg-slate-400"}`}>{v}</span>
 );
-const Card = ({ title, children }: { title?: string; children: ReactNode }) => (
+const Card = ({ title, icon, children }: { title?: string; icon?: IconName; children: ReactNode }) => (
   <section className="mb-4 rounded border border-slate-200 bg-white p-4">
-    {title && <h2 className="mb-2 text-lg font-semibold">{title}</h2>}
+    {title && <h2 className="mb-2 flex items-center gap-2 text-lg font-semibold">{icon && <Icon name={icon} className="size-5" />}{title}</h2>}
     {children}
   </section>
 );
@@ -91,7 +92,7 @@ const td = "border-b border-slate-100 px-2 py-1 align-top";
 function Runs() {
   const { data, error } = useApi<RunRow[]>("/api/runs");
   return (
-    <Card title="Runs">
+    <Card title="Runs" icon="run">
       <Err e={error} />
       <table className="w-full text-sm">
         <thead><tr>{["id", "run", "model", "prompt", "suite", "mode", "accuracy", "relevance", "faithfulness", "hallucinations", "safety", "cost", "p95", "gate"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
@@ -158,7 +159,7 @@ function RunDetail({ id }: { id: string }) {
           <p className="mt-2 text-sm text-slate-600">latency p50 {d.ops.latency_p50_ms?.toFixed(0)} ms, p95 {d.ops.latency_p95_ms?.toFixed(0)} ms | attempted {d.ops.planned}, scored {d.ops.scored}, infra errors {d.ops.errored_pairs} ({pct(d.ops.error_rate)}) | refusals {pct(d.ops.refusal_rate)} | SUT {usd(d.ops.sut_cost_usd)} + judges {usd(d.ops.judge_cost_usd)}</p>
         </Card>
       )}
-      <Card title="Results grid">
+      <Card title="Results grid" icon="chart">
         <div className="mb-2 flex gap-4 text-sm">
           <label>metric <select className="border" value={metric} onChange={(e) => setMetric(e.target.value)}>{METRICS.map((m) => <option key={m}>{m}</option>)}</select></label>
           <label>tag <select className="border" value={tag} onChange={(e) => setTag(e.target.value)}><option>all</option>{tags.map((t) => <option key={t}>{t}</option>)}</select></label>
@@ -229,7 +230,7 @@ function Compare({ query }: { query: URLSearchParams }) {
   const d = c.data;
   return (
     <>
-      <Card title="Compare">
+      <Card title="Compare" icon="compare">
         <div className="flex gap-4 text-sm">
           <label>A <RunPicker value={a} onChange={setA} runs={runs.data ?? []} /></label>
           <label>B <RunPicker value={b} onChange={setB} runs={runs.data ?? []} /></label>
@@ -275,7 +276,7 @@ function Timeline() {
   const pts_ = (data ?? []).filter((p) => !picked || picked.includes(p.run));
   const W = 260, H = 140, P = 28;
   return (
-    <Card title="Timeline">
+    <Card title="Timeline" icon="timeline">
       <div className="mb-2 flex flex-wrap items-center gap-3 text-sm">
         <label>suite <select className="border" value={suite} onChange={(e) => { setSuite(e.target.value); setPicked(null); }}><option>smoke</option><option>full</option></select></label>
         {data?.map((p) => (
@@ -339,7 +340,7 @@ function Review() {
     return () => window.removeEventListener("keydown", onKey);
   }, [save]);
   return (
-    <Card title="Review queue (judge verdicts hidden)">
+    <Card title="Review queue (judge verdicts hidden)" icon="eye">
       <div className="mb-3 flex gap-4 text-sm">
         <label>run <RunPicker value={run} onChange={(v) => { setRun(v); setI(0); }} runs={runs.data ?? []} /></label>
         <label>metric <select className="border" value={metric} onChange={(e) => { setMetric(e.target.value); setI(0); }}>{METRICS.map((m) => <option key={m}>{m}</option>)}</select></label>
@@ -355,7 +356,7 @@ function Review() {
           <p><b>Key facts:</b> {item.key_facts.join(" | ")}</p>
           <p className="mt-2 whitespace-pre-wrap rounded bg-slate-100 p-2 font-mono text-xs">{item.output}</p>
           <details className="mt-2"><summary>retrieved context ({item.context.length})</summary>{item.context.map((c, k) => <pre key={k} className="whitespace-pre-wrap text-xs">{c.title}{"\n"}{c.text}</pre>)}</details>
-          <div className="mt-3 flex gap-2">{["pass", "fail", "na"].map((v) => <button key={v} className="rounded border px-3 py-1" onClick={() => void save(v)}>{v}</button>)}</div>
+          <div className="mt-3 flex gap-2">{["pass", "fail", "na"].map((v) => <button key={v} className="inline-flex items-center gap-1.5 rounded border px-3 py-1" onClick={() => void save(v)}><Icon name={v === "pass" ? "check" : v === "fail" ? "cross" : "minus"} />{v}</button>)}</div>
         </div>
       )}
       {msg && <p className="mt-2 text-sm text-slate-600">{msg}</p>}
@@ -366,7 +367,7 @@ function Review() {
 function Calibration() {
   const { data, error } = useApi<Calib[]>("/api/calibration");
   return (
-    <Card title="Judge calibration against human labels (bar: 90% agreement)">
+    <Card title="Judge calibration against human labels (bar: 90% agreement)" icon="sliders">
       <Err e={error} />
       {data && !data.length && <p>No calibration yet: run `evalbench calibrate`.</p>}
       <table className="w-full text-sm"><thead><tr>{["judge", "judge model", "n", "agreement", "kappa", "re-grade flip rate", "confusion (rows human, cols judge)", "status"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
@@ -393,7 +394,7 @@ function Datasets() {
   const ds = useApi<{ name: string; version_hash: string; meta: Record<string, unknown>; cases: { external_id: string; input: string; tags: string[]; split: string; provenance: string; reference: string }[] }>(id ? `/api/datasets/${id}` : null);
   const [tag, setTag] = useState("all");
   return (
-    <Card title="Datasets (read-only)">
+    <Card title="Datasets (read-only)" icon="dataset">
       <Err e={list.error ?? ds.error} />
       <div className="mb-2 flex gap-3 text-sm">{list.data?.map((d) => <button key={d.id} className="rounded border px-2" onClick={() => setId(d.id)}>{d.name}@{d.version_hash} ({d.n_cases})</button>)}</div>
       {ds.data && (
@@ -417,7 +418,7 @@ export default function App() {
   const meta = useApi<{ mode: string; model: string; model_b: string; judge_model: string }>("/api/meta");
   const [path, qs] = hash.split("?");
   const parts = path.split("/").filter(Boolean);
-  const nav = [["Runs", "/"], ["Compare", "/compare"], ["Timeline", "/timeline"], ["Review", "/review"], ["Calibration", "/calibration"], ["Datasets", "/datasets"]];
+  const nav: [string, string, IconName][] = [["Runs", "/", "run"], ["Compare", "/compare", "compare"], ["Timeline", "/timeline", "timeline"], ["Review", "/review", "eye"], ["Calibration", "/calibration", "sliders"], ["Datasets", "/datasets", "dataset"]];
   let page: ReactNode;
   if (parts[0] === "run" && parts[1]) page = <RunDetail key={parts[1]} id={parts[1]} />;
   else if (parts[0] === "result" && parts[1]) page = <Trace key={parts[1]} id={parts[1]} />;
@@ -429,9 +430,9 @@ export default function App() {
   else page = <Runs />;
   return (
     <div className="mx-auto max-w-7xl p-4">
-      <header className="mb-4 flex items-baseline gap-6">
-        <h1 className="text-xl font-bold">evalbench</h1>
-        <nav className="flex gap-4 text-sm">{nav.map(([l, h]) => <a key={h} className="text-blue-700 hover:underline" href={`#${h}`}>{l}</a>)}</nav>
+      <header className="mb-4 flex items-center gap-6">
+        <h1 className="flex items-center gap-2 text-xl font-bold"><img src={LOGO} alt="" className="size-7" />evalbench</h1>
+        <nav className="flex gap-4 text-sm">{nav.map(([l, h, i]) => <a key={h} className="inline-flex items-center gap-1.5 text-blue-700 hover:underline" href={`#${h}`}><Icon name={i} />{l}</a>)}</nav>
         <span className="ml-auto text-xs text-slate-500">model {meta.data?.model} vs {meta.data?.model_b} | judge {meta.data?.judge_model}</span>
       </header>
       {meta.data?.mode === "offline" && (
